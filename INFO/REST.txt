@@ -1,0 +1,46 @@
+1. POST — Create Employee
+Створення нового співробітника.
+
+URL: http://localhost:8080/TomcatJServlet-1.0-SNAPSHOT/api/v1/employees/
+
+Body (JSON):
+
+JSON
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "position": "Master Barber",
+  "phone": "555-0101"
+}
+2. GET — All Employees
+
+URL: http://localhost:8080/TomcatJServlet-1.0-SNAPSHOT/api/v1/employees
+
+Method: GET
+
+3. GET — Employee by ID
+
+URL: http://localhost:8080/TomcatJServlet-1.0-SNAPSHOT/api/v1/employees/1
+
+Method: GET
+
+4. PUT — Update Employee
+Оновлення існуючих даних.
+
+URL: http://localhost:8080/TomcatJServlet-1.0-SNAPSHOT/api/v1/employees/1
+
+Body (JSON):
+
+JSON
+{
+  "firstName": "John",
+  "lastName": "Updated",
+  "position": "Senior Barber",
+  "phone": "555-9999"
+}
+5. DELETE — Remove Employee
+Видалення запису за ID.
+
+URL: http://localhost:8080/TomcatJServlet-1.0-SNAPSHOT/api/v1/employees/1
+
+Method: DELETE
