@@ -1,35 +1,27 @@
 package org.example.app.repository.employee;
 
 import org.example.app.config.HibernateUtil;
-import org.example.app.dto.employee.EmployeeDtoRequest;
 import org.example.app.entity.Employee;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
-import org.hibernate.query.MutationQuery;
-import org.hibernate.query.Query;
 import java.util.List;
 import java.util.Optional;
 
 public class EmployeeRepositoryImpl implements EmployeeRepository {
 
     @Override
-    public void save(EmployeeDtoRequest request) {
+    public Employee save(Employee employee) {
         Transaction transaction = null;
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             transaction = session.beginTransaction();
-            String hql = "INSERT INTO Employee (firstName, lastName, position, phone) " +
-                    "VALUES (:firstName, :lastName, :position, :phone)";
-            MutationQuery query = session.createMutationQuery(hql);
-            query.setParameter("firstName", request.firstName());
-            query.setParameter("lastName", request.lastName());
-            query.setParameter("position", request.position());
-            query.setParameter("phone", request.phone());
-            query.executeUpdate();
+            session.persist(employee);
             transaction.commit();
+            return employee;
         } catch (Exception e) {
             if (transaction != null) {
                 transaction.rollback();
             }
+            throw e;
         }
     }
 
@@ -43,7 +35,6 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
             transaction.commit();
             return Optional.of(list);
         } catch (Exception e) {
-            // Якщо помилка повертаємо порожній Optional-контейнер
             return Optional.empty();
         }
     }
@@ -55,11 +46,7 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
         Transaction transaction;
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             transaction = session.beginTransaction();
-            Query<Employee> query =
-                    session.createQuery("FROM Employee WHERE id = :id", Employee.class);
-            query.setParameter("id", id);
-            query.setMaxResults(1);
-            Employee employee = query.uniqueResult();
+            Employee employee = session.get(Employee.class,id);
             transaction.commit();
             return Optional.ofNullable(employee);
         } catch (Exception e) {
@@ -68,25 +55,18 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
     }
 
     @Override
-    public void update(Long id, EmployeeDtoRequest request) {
+    public Employee update(Employee employee) {
         Transaction transaction = null;
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            // Транзакция стартует
             transaction = session.beginTransaction();
-            String hql = "UPDATE Employee SET firstName = :firstName," +
-                    " lastName = :lastName, position = :position, phone = :phone" +
-                    " WHERE id = :id";
-            MutationQuery query = session.createMutationQuery(hql);
-            query.setParameter("firstName", request.firstName());
-            query.setParameter("lastName", request.lastName());
-            query.setParameter("position", request.position());
-            query.setParameter("phone", request.phone());
-            query.setParameter("id", id);
-            query.executeUpdate();
+            Employee updated = session.merge(employee);
+            transaction.commit();
+            return updated;
         } catch (Exception e) {
             if (transaction != null) {
                 transaction.rollback();
             }
+            throw e;
         }
     }
 
@@ -95,39 +75,20 @@ public class EmployeeRepositoryImpl implements EmployeeRepository {
         Transaction transaction = null;
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             transaction = session.beginTransaction();
-            String hql = "DELETE FROM Employee WHERE id = :id";
-            MutationQuery query = session.createMutationQuery(hql);
-            query.setParameter("id", id);
-            query.executeUpdate();
-            transaction.commit();
-            return true;
+            Employee employee = session.get(Employee.class, id);
+            if (employee != null) {
+                session.remove(employee);
+                transaction.commit();
+                return true;
+            }
+
+            return false;
+
         } catch (Exception e) {
             if (transaction != null) {
                 transaction.rollback();
             }
             return false;
-        }
-    }
-
-    // ---- Utils ----------------------
-
-    @Override
-    public Optional<Employee> getLastEntity() {
-        Transaction transaction = null;
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            transaction = session.beginTransaction();
-            Query<Employee> query =
-                    session.createQuery("FROM Employee ORDER BY id DESC", Employee.class);
-            query.setMaxResults(1);
-            Employee employee = query.uniqueResult();
-            // Транзакція виконується
-            transaction.commit();
-            return Optional.of(employee);
-        } catch (Exception e) {
-            if (transaction != null) {
-                transaction.rollback();
-            }
-            return Optional.empty();
         }
     }
 

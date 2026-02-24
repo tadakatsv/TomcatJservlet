@@ -3,15 +3,15 @@ package org.example.app.repository;
 import java.util.List;
 import java.util.Optional;
 
-public interface BaseRepository<T,S> {
+public interface BaseRepository<T> {
 
-    void save(S request);
+    T save(T employee);
 
     Optional<List<T>> getAll();
 
     Optional<T> getById(Long id);
 
-    void update(Long id,S request);
+    T update(T employee);
 
     boolean deleteById(Long id);
 }

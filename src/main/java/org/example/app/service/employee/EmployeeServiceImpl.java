@@ -2,6 +2,7 @@ package org.example.app.service.employee;
 
 import org.example.app.dto.employee.EmployeeDtoRequest;
 import org.example.app.entity.Employee;
+import org.example.app.mapper.EmployeeMapper;
 import org.example.app.repository.employee.EmployeeRepository;
 import org.example.app.repository.employee.EmployeeRepositoryImpl;
 
@@ -11,13 +12,14 @@ import java.util.Objects;
 
 public class EmployeeServiceImpl implements EmployeeService{
     private final EmployeeRepository repository = new EmployeeRepositoryImpl();
+    private final EmployeeMapper mapper = new EmployeeMapper();
 
     @Override
     public Employee create(EmployeeDtoRequest request){
         Objects.requireNonNull(request,
                 "Parameter in request must not be null.");
-        repository.save(request);
-        return repository.getLastEntity().orElse(null);
+        Employee employee = mapper.toEntity(request);
+        return repository.save(employee);
     }
 
     @Override
@@ -37,19 +39,17 @@ public class EmployeeServiceImpl implements EmployeeService{
         Objects.requireNonNull(request ,"Parameter in request must not be null.");
         Objects.requireNonNull(id,"Parameter in request must not be null.");
         if(repository.getById(id).isPresent()){
-            repository.update(id,request);
+            Employee employee = mapper.toEntity(request);
+            employee.setId(id);
+            return repository.update(employee);
         }
-        return repository.getById(id).orElse(null);
+        return null;
     }
 
     @Override
     public boolean deleteById(Long id) {
-        Objects.requireNonNull(id,
-                "Parameter [id] must not be null!");
-        if (repository.getById(id).isPresent()) {
-            repository.deleteById(id);
-            return true;
-        }
-        return false;
+        Objects.requireNonNull(id, "Parameter [id] must not be null!");
+        // Просто викликаємо репозиторій. Він сам знає, чи є такий запис.
+        return repository.deleteById(id);
     }
 }
