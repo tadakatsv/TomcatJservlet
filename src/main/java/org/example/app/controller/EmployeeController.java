@@ -77,14 +77,14 @@ public class EmployeeController extends HttpServlet {
 
         // Отримання даних за id
         if (pathValue != null && !pathValue.isEmpty() && !pathValue.equals("employees")) {
-            Employee Employee = this.service.getById(Long.parseLong(pathValue));
+            Employee employee = this.service.getById(Long.parseLong(pathValue));
             String json;
             resp.setStatus(HttpServletResponse.SC_OK);
             resp.setContentType(CONTENT_TYPE);
-            if (Employee != null) {
+            if (employee != null) {
                 json = this.objectMapper.writeValueAsString(
                         EmployeeDtoGetByIdResponse.of(Long.parseLong(pathValue),
-                                true, Employee)
+                                true, employee)
                 );
                 resp.setContentLength(json.length());
                 try (ServletOutputStream out = resp.getOutputStream()) {
@@ -143,16 +143,16 @@ public class EmployeeController extends HttpServlet {
         String pathValue = uriParts[uriParts.length - 1];
         if (pathValue != null && !pathValue.isEmpty()) {
             try (ServletInputStream in = req.getInputStream()) {
-                Long EmployeeIdToUpdate = Long.parseLong(pathValue);
-                EmployeeDtoRequest EmployeeDtoRequest =
+                Long employeeIdToUpdate = Long.parseLong(pathValue);
+                EmployeeDtoRequest employeeDtoRequest =
                         this.objectMapper.readValue(in, EmployeeDtoRequest.class);
-                Employee EmployeeToUpdate = service.getById(EmployeeIdToUpdate);
-                if (EmployeeToUpdate != null) {
-                    Employee EmployeeUpdated = this.service.update(EmployeeIdToUpdate,
-                            EmployeeDtoRequest);
+                Employee employeeToUpdate = service.getById(employeeIdToUpdate);
+                if (employeeToUpdate != null) {
+                    Employee employeeUpdated = this.service.update(employeeIdToUpdate,
+                            employeeDtoRequest);
                     String json = this.objectMapper.writeValueAsString(
-                            EmployeeDtoUpdateResponse.of(EmployeeIdToUpdate,
-                                    true, EmployeeUpdated)
+                            EmployeeDtoUpdateResponse.of(employeeIdToUpdate,
+                                    true, employeeUpdated)
                     );
                     resp.setStatus(HttpServletResponse.SC_OK);
                     resp.setContentType(CONTENT_TYPE);
@@ -163,7 +163,7 @@ public class EmployeeController extends HttpServlet {
                     }
                 } else {
                     String json = this.objectMapper.writeValueAsString(
-                            EmployeeDtoUpdateResponse.of(EmployeeIdToUpdate,
+                            EmployeeDtoUpdateResponse.of(employeeIdToUpdate,
                                     false, null)
                     );
                     resp.setStatus(HttpServletResponse.SC_OK);
@@ -186,15 +186,15 @@ public class EmployeeController extends HttpServlet {
         String[] uriParts = uri.split("/");
         String pathValue = uriParts[uriParts.length - 1];
         if (pathValue != null && !pathValue.isEmpty()) {
-            Long EmployeeDeleteId = Long.parseLong(pathValue);
+            Long employeeDeleteId = Long.parseLong(pathValue);
             boolean isEmployeeDeleted =
-                    this.service.deleteById(EmployeeDeleteId);
+                    this.service.deleteById(employeeDeleteId);
             String json;
             resp.setStatus(HttpServletResponse.SC_OK);
             resp.setContentType(CONTENT_TYPE);
             if (isEmployeeDeleted) {
                 json = this.objectMapper.writeValueAsString(
-                        EmployeeDtoDeleteResponse.of(EmployeeDeleteId,
+                        EmployeeDtoDeleteResponse.of(employeeDeleteId,
                                 true)
                 );
                 resp.setContentLength(json.length());
@@ -204,7 +204,7 @@ public class EmployeeController extends HttpServlet {
                 }
             } else {
                 json = this.objectMapper.writeValueAsString(
-                        EmployeeDtoDeleteResponse.of(EmployeeDeleteId,
+                        EmployeeDtoDeleteResponse.of(employeeDeleteId,
                                 false)
                 );
                 resp.setContentLength(json.length());
