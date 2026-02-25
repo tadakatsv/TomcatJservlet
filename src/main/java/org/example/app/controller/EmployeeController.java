@@ -143,15 +143,15 @@ public class EmployeeController extends HttpServlet {
         String pathValue = uriParts[uriParts.length - 1];
         if (pathValue != null && !pathValue.isEmpty()) {
             try (ServletInputStream in = req.getInputStream()) {
-                Long EmployeeIdToUpdate = Long.parseLong(pathValue);
-                EmployeeDtoRequest EmployeeDtoRequest =
+                Long employeeIdToUpdate = Long.parseLong(pathValue);
+                EmployeeDtoRequest employeeDtoRequest =
                         this.objectMapper.readValue(in, EmployeeDtoRequest.class);
-                Employee employeeToUpdate = service.getById(EmployeeIdToUpdate);
+                Employee employeeToUpdate = service.getById(employeeIdToUpdate);
                 if (employeeToUpdate != null) {
-                    Employee employeeUpdated = this.service.update(EmployeeIdToUpdate,
-                            EmployeeDtoRequest);
+                    Employee employeeUpdated = this.service.update(employeeIdToUpdate,
+                            employeeDtoRequest);
                     String json = this.objectMapper.writeValueAsString(
-                            EmployeeDtoUpdateResponse.of(EmployeeIdToUpdate,
+                            EmployeeDtoUpdateResponse.of(employeeIdToUpdate,
                                     true, employeeUpdated)
                     );
                     resp.setStatus(HttpServletResponse.SC_OK);
@@ -163,7 +163,7 @@ public class EmployeeController extends HttpServlet {
                     }
                 } else {
                     String json = this.objectMapper.writeValueAsString(
-                            EmployeeDtoUpdateResponse.of(EmployeeIdToUpdate,
+                            EmployeeDtoUpdateResponse.of(employeeIdToUpdate,
                                     false, null)
                     );
                     resp.setStatus(HttpServletResponse.SC_OK);
@@ -186,15 +186,15 @@ public class EmployeeController extends HttpServlet {
         String[] uriParts = uri.split("/");
         String pathValue = uriParts[uriParts.length - 1];
         if (pathValue != null && !pathValue.isEmpty()) {
-            Long EmployeeDeleteId = Long.parseLong(pathValue);
+            Long employeeDeleteId = Long.parseLong(pathValue);
             boolean isEmployeeDeleted =
-                    this.service.deleteById(EmployeeDeleteId);
+                    this.service.deleteById(employeeDeleteId);
             String json;
             resp.setStatus(HttpServletResponse.SC_OK);
             resp.setContentType(CONTENT_TYPE);
             if (isEmployeeDeleted) {
                 json = this.objectMapper.writeValueAsString(
-                        EmployeeDtoDeleteResponse.of(EmployeeDeleteId,
+                        EmployeeDtoDeleteResponse.of(employeeDeleteId,
                                 true)
                 );
                 resp.setContentLength(json.length());
@@ -204,7 +204,7 @@ public class EmployeeController extends HttpServlet {
                 }
             } else {
                 json = this.objectMapper.writeValueAsString(
-                        EmployeeDtoDeleteResponse.of(EmployeeDeleteId,
+                        EmployeeDtoDeleteResponse.of(employeeDeleteId,
                                 false)
                 );
                 resp.setContentLength(json.length());
